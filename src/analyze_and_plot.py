@@ -162,12 +162,15 @@ def plot_client_comparison(client_df, target_k, fig_dir):
   x = np.arange(len(sorted_df))
   width = 0.38
 
-  fig, ax = plt.subplots(figsize=(max(9, len(sorted_df) * 0.6), 4.6))
+  k1_std = sorted_df["k1_std"].fillna(0)
+  kt_std = sorted_df[f"k{target_k}_std"].fillna(0)
+
+  fig, ax = plt.subplots(figsize=(max(9, len(sorted_df) * 0.6), 4.8))
   ax.bar(x - width / 2, sorted_df["k1_mean"], width,
-         yerr=sorted_df["k1_std"].fillna(0), capsize=3,
+         yerr=k1_std, capsize=3,
          label="Baseline (K=1)", color="#7f8c8d")
   ax.bar(x + width / 2, sorted_df[f"k{target_k}_mean"], width,
-         yerr=sorted_df[f"k{target_k}_std"].fillna(0), capsize=3,
+         yerr=kt_std, capsize=3,
          label=f"Proposed K-Means (K={target_k})", color="#2980b9")
 
   short_names = [c.replace("NBa-Scen2-", "") for c in sorted_df["client"]]
@@ -175,9 +178,13 @@ def plot_client_comparison(client_df, target_k, fig_dir):
   ax.set_xticklabels(short_names, rotation=45, ha="right")
   ax.set_ylabel("Final ROC-AUC")
   ax.set_title(f"Per-Client AUC Comparison: Baseline (K=1) vs. K-Means (K={target_k})")
-  y_min = max(0.0, float(sorted_df["k1_mean"].min()) - 0.05)
-  ax.set_ylim(y_min, 1.01)
-  ax.legend()
+
+  # Include error-bar lower bounds so bars and caps never clip at the X-axis
+  low_k1 = float((sorted_df["k1_mean"] - k1_std).min())
+  low_kt = float((sorted_df[f"k{target_k}_mean"] - kt_std).min())
+  y_min = max(0.0, min(low_k1, low_kt) - 0.02)
+  ax.set_ylim(y_min, 1.045)
+  ax.legend(loc="upper center", ncol=2)
 
   plt.tight_layout()
   plt.savefig(os.path.join(fig_dir, f"fig2_client_comparison_k{target_k}.png"))
@@ -306,7 +313,7 @@ def plot_latency(summary_k, fig_dir):
   enc_ms = summary_k["encode_ms_mean"].values
   score_ms = summary_k["score_ms_mean"].values
 
-  fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.2))
+  fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.3))
 
   # Left: Total breakdown (SAE Encoding vs Centroid Scoring)
   b1 = axes[0].bar(x - width / 2, enc_ms, width=width, color="#2980b9", label="SAE Encoding (ms)")
@@ -321,11 +328,11 @@ def plot_latency(summary_k, fig_dir):
                  ha="center", va="bottom", fontsize=7.5)
   axes[0].set_xticks(x)
   axes[0].set_xticklabels([str(k) for k in ks])
-  axes[0].set_ylim(0, max(enc_ms.max(), score_ms.max()) * 1.18)
+  axes[0].set_ylim(0, max(enc_ms.max(), score_ms.max()) * 1.30)  # Extra headroom for 2-col legend
   axes[0].set_xlabel("Number of Centroids (K)")
   axes[0].set_ylabel("Mean Inference Time per Client (ms)")
   axes[0].set_title("(a) Total Inference Latency Breakdown")
-  axes[0].legend(loc="upper right")
+  axes[0].legend(loc="upper center", ncol=2)
 
   # Right: Zoomed Centroid Scoring Time across K
   b3 = axes[1].bar(x, score_ms, width=0.5, color="#e67e22", label="Centroid Scoring (ms)")
@@ -335,7 +342,7 @@ def plot_latency(summary_k, fig_dir):
                  ha="center", va="bottom", fontsize=8)
   axes[1].set_xticks(x)
   axes[1].set_xticklabels([str(k) for k in ks])
-  axes[1].set_ylim(0, max(score_ms.max() * 1.22, 0.1))
+  axes[1].set_ylim(0, max(score_ms.max() * 1.26, 0.1))  # Prevent text-legend collision
   axes[1].set_xlabel("Number of Centroids (K)")
   axes[1].set_ylabel("Centroid Scoring Time (ms)")
   axes[1].set_title("(b) Centroid Distance Scoring Overhead")

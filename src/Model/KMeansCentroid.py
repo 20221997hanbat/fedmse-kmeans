@@ -27,7 +27,8 @@ class KMeansOneClassClassifier:
     start_t = time.perf_counter()
     X_scaled = self.scaler.fit_transform(X)
     n_samples = X_scaled.shape[0]
-    eff_k = min(self.n_clusters, max(1, n_samples))
+    n_unique = int(np.unique(X_scaled, axis=0).shape[0])  # Guard against duplicate rows
+    eff_k = min(self.n_clusters, max(1, n_unique))
 
     if eff_k == 1:
       self.centroids = np.zeros((1, X_scaled.shape[1]), dtype=np.float64)  # Origin centroid
@@ -44,12 +45,16 @@ class KMeansOneClassClassifier:
       self.centroids = km.cluster_centers_
       self.wcss_ = float(km.inertia_)
 
-      if len(np.unique(labels)) > 1 and n_samples > eff_k:
+      n_labels = int(np.unique(labels).size)
+      if 2 <= n_labels < n_samples:
         sample_size = min(2000, n_samples)  # Cap sample size for fast evaluation
-        self.silhouette_ = float(
-          silhouette_score(X_scaled, labels, sample_size=sample_size,
-                           random_state=self.random_state)
-        )
+        try:
+          self.silhouette_ = float(
+            silhouette_score(X_scaled, labels, sample_size=sample_size,
+                             random_state=self.random_state)
+          )
+        except ValueError:
+          self.silhouette_ = np.nan  # Fallback if subsampling yields a single cluster
       else:
         self.silhouette_ = np.nan
 
