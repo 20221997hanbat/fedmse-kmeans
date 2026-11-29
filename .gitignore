@@ -2,4 +2,5 @@ Data/N-BaIoT/
 Data/Scenarios_dataset/
 .venv/
 __pycache__/
+*.pyc
 src/Checkpoint/
