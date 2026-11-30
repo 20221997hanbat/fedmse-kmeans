@@ -1,0 +1,64 @@
+**********************
+PowerShell 기록 시작
+시작 시간: 20261130043825
+사용자 이름: DESKTOP-0E92SIO\Kidner
+실행 사용자: DESKTOP-0E92SIO\Kidner
+구성 이름: 
+컴퓨터: DESKTOP-0E92SIO (Microsoft Windows NT 10.0.26200.0)
+호스트 애플리케이션: C:\Program Files\PowerShell\7\pwsh.dll -noexit -command try { . "c:\Users\Kidner\AppData\Local\Programs\Microsoft VS Code\8a14f0cc1b\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+프로세스 ID: 28324
+PSVersion: 7.6.10
+PSEdition: Core
+GitCommitId: 7.6.10
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+=== Batch Experiment Started: 2026-11-30 04:38:25 ===
+K list: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+
+============================================================
+[START] noniid_10clients at 2026-11-30 04:38:25
+============================================================
+
+
+[PLOT] Running analyze_and_plot.py for noniid_10clients...
+
+[DONE] noniid_10clients elapsed: 00:56:39
+
+============================================================
+[START] iid_10clients at 2026-11-30 05:35:05
+============================================================
+
+
+[PLOT] Running analyze_and_plot.py for iid_10clients...
+
+[DONE] iid_10clients elapsed: 01:15:12
+
+============================================================
+[START] iid_50clients at 2026-11-30 06:50:17
+============================================================
+
+
+[PLOT] Running analyze_and_plot.py for iid_50clients...
+
+[DONE] iid_50clients elapsed: 02:54:29
+
+============================================================
+[START] noniid_50clients at 2026-11-30 09:44:47
+============================================================
+
+
+[PLOT] Running analyze_and_plot.py for noniid_50clients...
+
+[DONE] noniid_50clients elapsed: 02:20:42
+
+=== All Experiments Finished: 2026-11-30 12:05:29 ===
+Total Elapsed: 07:27:03
+**********************
+PowerShell 기록 끝
+종료 시간: 20261130120529
+**********************
